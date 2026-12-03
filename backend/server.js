@@ -43,14 +43,14 @@ async function start() {
     console.warn("MONGODB_URI not set — database features will fail until configured.");
   } else {
     try {
-      await mongoose.connect(process.env.MONGODB_URI);
+      await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
       console.log("MongoDB connected");
     } catch (err) {
       console.error("MongoDB connection failed:", err.message);
     }
   }
 
-  app.listen(PORT, () => {
+  app.listen(PORT, "0.0.0.0", () => {
     console.log(`TruthForge backend running on http://localhost:${PORT}`);
     warmUpForensicModel();
   });

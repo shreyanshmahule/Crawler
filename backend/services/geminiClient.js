@@ -1,6 +1,12 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
-const DEFAULT_MODELS = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"];
+const DEFAULT_MODELS = [
+  "gemini-flash-lite-latest",
+  "gemini-3.5-flash",
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
+  "gemini-3.8-flash",
+];
 
 export const GEMINI_MODELS = (process.env.GEMINI_MODELS || "")
   .split(",")
@@ -53,6 +59,11 @@ export async function generateWithFallback(parts, { timeout = 90000 } = {}) {
       if (err.status === 404) {
         unavailableUntil.set(modelName, Date.now() + 24 * 3600 * 1000);
         console.warn(`Gemini model ${modelName} is unavailable; trying the next model.`);
+        continue;
+      }
+      if (err.status === 503 || err.status === 500) {
+        unavailableUntil.set(modelName, Date.now() + 60 * 1000);
+        console.warn(`Gemini model ${modelName} returned HTTP ${err.status}; trying the next model.`);
         continue;
       }
       throw err;
